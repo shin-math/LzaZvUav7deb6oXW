@@ -2,31 +2,31 @@
 
 ## Project Overview
 
-This project focuses on detecting whether a page is being flipped or not using deep learning and computer vision techniques. The dataset consists of extracted image frames from smartphone videos labeled as:
+This project focuses on detecting whether a page is being flipped or not using deep learning and computer vision techniques. The dataset consists of image frames extracted from smartphone videos and labeled as:
 
 - `flip`
 - `notflip`
 
-The goal is to build a robust image classification model capable of identifying page-flipping actions from single image frames.
+The objective was to build an image classification model capable of identifying page-flipping actions from single image frames.
 
-Two approaches were implemented and compared:
+Two deep learning approaches were implemented and compared:
 
-1. Custom Base CNN
-2. Transfer Learning using MobileNetV2
+1. Custom CNN 
+2. MobileNetV2 using Transfer Learning
 
-The final optimized MobileNetV2 model achieved an F1 Score of **0.95+**, demonstrating strong classification performance and generalization.
+The final MobileNetV2 model achieved the best performance with an F1 Score of **0.9623**.
 
 ---
 
 # Problem Statement
 
-Predict whether a given image frame contains a page-flipping action.
+Predict whether a given image contains a page-flipping action.
 
 ---
 
 # Dataset Description
 
-The dataset contains extracted image frames from videos captured using smartphones.
+The dataset contains extracted image frames from smartphone videos.
 
 ## Dataset Structure
 
@@ -49,29 +49,19 @@ dataset/
 | Training | 1162 | 1230 |
 | Testing | 290 | 307 |
 
-The dataset is relatively balanced, which helps produce reliable evaluation metrics.
+The dataset was relatively balanced across both classes.
 
 ---
 
 # Technologies Used
 
-## Programming Language
-
 - Python
-
-## Libraries
-
 - TensorFlow / Keras
 - NumPy
 - Matplotlib
 - Seaborn
 - Scikit-learn
-- PIL (Python Imaging Library)
-
-## Deep Learning Models
-
-- Custom CNN
-- MobileNetV2 (Transfer Learning)
+- PIL
 
 ---
 
@@ -81,40 +71,22 @@ The dataset is relatively balanced, which helps produce reliable evaluation metr
 
 The dataset ZIP file was uploaded to Google Colab and extracted using Python's `zipfile` module.
 
-```python
-from google.colab import files
-uploaded = files.upload()
-```
-
-```python
-import zipfile
-
-zip_path = "/content/images (1).zip"
-extract_path = "/content/dataset"
-
-with zipfile.ZipFile(zip_path, 'r') as zip_ref:
-    zip_ref.extractall(extract_path)
-
-print("Dataset extracted successfully")
-```
-
 ---
 
 # 2. Exploratory Data Analysis (EDA)
 
-Several exploratory analysis steps were performed:
+EDA steps included:
 
-- Class distribution analysis
-- Sample image visualization
-- Image dimension analysis
-- Pixel intensity inspection
+- Checking class distribution
+- Visualizing sample images
+- Analyzing image dimensions
 
-## Findings
+### Findings
 
-- The dataset was balanced across both classes.
 - Average image dimensions:
   - Width: 1080
   - Height: 1920
+- The dataset was balanced.
 - Images represented different stages of page flipping.
 
 ---
@@ -123,181 +95,94 @@ Several exploratory analysis steps were performed:
 
 The following preprocessing techniques were applied:
 
-## Image Resizing
-
-All images were resized to:
-
-```python
-224 × 224
-```
-
-## MobileNetV2 Preprocessing
-
-```python
-preprocess_input
-```
-
-This normalized images according to MobileNetV2 requirements.
-
-## Data Augmentation
-
-The following augmentations were applied:
-
-- Rotation
-- Zooming
-- Horizontal flipping
-
-```python
-ImageDataGenerator(
-    rotation_range=15,
-    zoom_range=0.2,
-    horizontal_flip=True
-)
-```
+- Image resizing to `224 × 224`
+- Image normalization
+- Data augmentation:
+  - Rotation
+  - Zoom
+  - Horizontal flip
 
 ---
 
-# 4. Base CNN Model
+# 4. Models Implemented
 
-A custom Convolutional Neural Network was first implemented as a baseline model.
+## A) Custom CNN (Base Model)
 
-## Architecture
+A CNN model was built from scratch using:
 
-- Conv2D
-- MaxPooling
-- Conv2D
-- MaxPooling
 - Conv2D
 - MaxPooling
 - Flatten
-- Dense Layer
+- Dense
 - Dropout
-- Output Layer
 
-## Base CNN Performance
+### Base CNN Result
 
-| Metric | Result |
+| Model | F1 Score |
 |---|---|
-| Validation Accuracy | 94.3% |
-
-The base CNN produced strong results but required significantly more trainable parameters.
+| Base CNN | 0.9204 |
 
 ---
 
-# 5. Transfer Learning using MobileNetV2
+## B) MobileNetV2 Transfer Learning Model
 
-To improve performance and reduce computational complexity, transfer learning was implemented using MobileNetV2 pretrained on ImageNet.
+MobileNetV2 pretrained on ImageNet was used as a feature extractor and later fine-tuned for better performance.
 
-## Why MobileNetV2?
+### Why MobileNetV2?
 
-MobileNetV2 was selected because:
-
-- Lightweight architecture
 - Faster training
-- Efficient feature extraction
-- Strong performance on image classification tasks
+- Better feature extraction
 - Lower computational cost
+- Improved generalization
 
 ---
 
-# 6. Final Model Architecture
+# Final Model Architecture
 
 ```plaintext
 MobileNetV2
     ↓
 GlobalAveragePooling2D
     ↓
-Dense Layer (128 neurons)
+Dense Layer
     ↓
 Dropout
     ↓
 Sigmoid Output Layer
 ```
 
-Initially, pretrained layers were frozen to use MobileNetV2 as a feature extractor.
+---
 
-Later, fine-tuning was applied by unfreezing the final layers of the network.
+# 5. Fine-Tuning
+
+The final layers of MobileNetV2 were unfrozen and retrained on the dataset to improve performance.
 
 ---
 
-# 7. Fine-Tuning
+# 6. Regularization Techniques
 
-Fine-tuning improved performance by allowing the model to adapt pretrained ImageNet features to the page-flipping dataset.
+To reduce overfitting:
 
-```python
-base_model.trainable = True
-```
-
-Most layers remained frozen while only the last 30 layers were retrained.
+- Dropout layers were used
+- EarlyStopping was implemented
 
 ---
 
-# 8. Regularization Techniques
+# 7. Model Evaluation
 
-To reduce overfitting and improve generalization:
+The models were evaluated using:
 
-## Dropout
-
-Used to prevent over-reliance on neurons.
-
-## EarlyStopping
-
-Training stopped automatically when validation loss stopped improving.
-
-```python
-EarlyStopping(
-    monitor='val_loss',
-    patience=3,
-    restore_best_weights=True
-)
-```
-
----
-
-# 9. Model Evaluation
-
-The model was evaluated using:
-
-- Accuracy
-- Precision
-- Recall
 - F1 Score
 - Confusion Matrix
 - ROC Curve
+- Accuracy and Loss graphs
 
-## Final Results
+## Model Comparison
 
-| Metric | Score |
+| Model | F1 Score |
 |---|---|
-| Accuracy | 95% |
-| F1 Score | 0.954 |
-| Precision | 0.95 |
-| Recall | 0.95 |
-
-## Classification Report
-
-```plaintext
-precision    recall  f1-score
-
-Flip       0.98      0.92      0.95
-NotFlip    0.93      0.98      0.95
-```
-
----
-
-# 10. Visualizations
-
-The following visualizations were generated:
-
-- Class distribution graphs
-- Sample images
-- Accuracy vs Validation Accuracy
-- Loss vs Validation Loss
-- Confusion Matrix
-- ROC Curve
-- Prediction visualizations
-
-These plots helped verify that the model generalized well and did not significantly overfit.
+| Base CNN | 0.9204 |
+| MobileNetV2 | 0.9623 |
 
 ---
 
@@ -305,29 +190,41 @@ These plots helped verify that the model generalized well and did not significan
 
 ## MobileNetV2 with Fine-Tuning
 
-This was the best-performing model because:
+MobileNetV2 achieved the best performance with an F1 Score of **0.9623**, outperforming the baseline CNN model.
 
-- Lower computational cost
-- Fewer trainable parameters
-- Faster convergence
+The transfer learning approach provided:
+
 - Better feature extraction
-- Higher F1 score
-- Better generalization compared to the custom CNN
+- Faster convergence
+- Better generalization
+- Improved classification performance
+
+---
+
+# Visualizations
+
+The following visualizations were generated:
+
+- Class distribution graph
+- Sample image visualization
+- Accuracy vs Validation Accuracy
+- Loss vs Validation Loss
+- Confusion Matrix
+- ROC Curve
+- Prediction visualization
 
 ---
 
 # Key Learnings
 
-Through this project, the following concepts were explored:
+This project helped in understanding:
 
 - Convolutional Neural Networks (CNNs)
 - Transfer Learning
 - Fine-Tuning
 - Image Preprocessing
 - Data Augmentation
-- Overfitting Prevention
 - Model Evaluation Metrics
-- Computer Vision Classification
 
 ---
 
@@ -335,16 +232,17 @@ Through this project, the following concepts were explored:
 
 Possible future enhancements include:
 
-- Sequence-based modeling using CNN + LSTM
-- 3D CNN architectures
-- Video-level classification
+- CNN + LSTM sequence modeling
 - Real-time page flip detection
-- Deployment using TensorFlow Lite
+- Video-level classification
+- TensorFlow Lite deployment
 
 ---
 
 # Conclusion
 
-This project successfully developed a deep learning-based page flip detection system using CNNs and transfer learning techniques.
+This project successfully developed a page flip detection system using deep learning and transfer learning techniques.
 
-The final MobileNetV2 fine-tuned model achieved strong classification performance with an F1 score above 0.95, demonstrating the effectiveness of transfer learning for computer vision tasks.
+The custom CNN model achieved an F1 Score of **0.9204**, while the MobileNetV2 transfer learning model achieved an improved F1 Score of **0.9623**.
+
+The results demonstrate the effectiveness of transfer learning for computer vision classification tasks.
